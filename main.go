@@ -88,6 +88,7 @@ func main() {
 		},
 	}
 	scanner := bufio.NewScanner(os.Stdin)
+	fmt.Println("Pokedex > Type \"help\" to see list of available commands")
 	for {
 		fmt.Print("Pokedex > ")
 		if scanner.Scan() {
