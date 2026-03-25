@@ -10,6 +10,7 @@ import (
 	"math/big"
 	"net/http"
 	"os"
+	"sort"
 	"strings"
 	"time"
 
@@ -18,6 +19,7 @@ import (
 )
 
 var pokeStore map[string]types.Pokemon
+var commandMap map[string]cliCommand
 
 type URL string
 
@@ -48,7 +50,7 @@ func main() {
 
 	interval := 60 * time.Second
 	pokeCache = pokecache.NewCache(interval)
-	m := map[string]cliCommand{
+	commandMap = map[string]cliCommand{
 		"exit": {
 			name:     "exit",
 			desc:     "Exit the Pokedex",
@@ -91,7 +93,7 @@ func main() {
 		if scanner.Scan() {
 			text := scanner.Text()
 			parts := strings.Fields(text)
-			if cmd, ok := m[parts[0]]; ok {
+			if cmd, ok := commandMap[parts[0]]; ok {
 				err := cmd.callback(&pokeConfig, parts[1:]...)
 				if err != nil {
 					fmt.Println(err)
@@ -110,12 +112,19 @@ func commandExit(c *config, args ...string) error {
 }
 
 func commandHelp(c *config, args ...string) error {
-	fmt.Println(`Welcome to the Pokedex!
-Usage:
-
-help: Displays a help message
-map: Display list of locations
-exit: Exit the Pokedex`)
+	header := "Welcome to the Pokedex! \nUsage: \n"
+	commands := ""
+	keys := []string{}
+	for k, _ := range commandMap {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		v := commandMap[k]
+		commands += fmt.Sprintf("%s : %s\n", v.name, v.desc)
+	}
+	finalHelp := header + commands
+	fmt.Println(finalHelp)
 	return nil
 }
 
