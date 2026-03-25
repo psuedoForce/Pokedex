@@ -86,6 +86,11 @@ func main() {
 			desc:     "Inspect caught pokemon",
 			callback: commandInspect,
 		},
+		"pokedex": {
+			name:     "pokedex",
+			desc:     "See the list of caught pokemons",
+			callback: commandPokedex,
+		},
 	}
 	scanner := bufio.NewScanner(os.Stdin)
 	fmt.Println("Pokedex > Type \"help\" to see list of available commands")
@@ -219,6 +224,18 @@ func commandInspect(c *config, args ...string) error {
 		return err
 	}
 	fmt.Println(string(prettyR))
+	return nil
+}
+
+func commandPokedex(c *config, args ...string) error {
+	pokeList := ""
+	for _, v := range pokeStore {
+		pokeList += fmt.Sprintf("- %s\n", v.Name)
+	}
+	if pokeList != "" {
+		fmt.Println("Your Pokedex:")
+		fmt.Println(pokeList)
+	}
 	return nil
 }
 
